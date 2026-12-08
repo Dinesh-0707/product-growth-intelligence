@@ -1,0 +1,24 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "SYNTHETIC B2B SaaS data produced by src/growth/simulate.py. Not real business data."
+    tables:
+      - name: accounts
+        description: One row per customer account at signup.
+      - name: users
+        description: People inside an account.
+      - name: feature_events
+        description: Feature usage per user per day. Contains injected duplicates.
+      - name: plans
+        description: Price list per seat per month.
+      - name: plan_changes
+        description: Seat and plan expansions.
+      - name: invoices
+        description: One invoice per 30-day billing period.
+      - name: support_tickets
+        description: Support interactions.
+      - name: cancellations
+        description: At most one cancellation per account.
+      - name: experiment_assignments
+        description: Randomised assignment for the guided integration setup test.

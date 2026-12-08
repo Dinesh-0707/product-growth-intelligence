@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: raw_ga4
+    description: "REAL, obfuscated Google Merchandise Store sessions extracted by sql/ga4_extract.sql."
+    tables:
+      - name: sessions
+
+models:
+  - name: stg_ga4_sessions
+    description: Sessions with a usable id and a tidy channel grouping.
+    columns:
+      - name: session_key
+        data_tests: [unique, not_null]
+  - name: mart_ga4_users
+    description: First observed session per user, and behaviour in the following 14 days.
+    columns:
+      - name: user_pseudo_id
+        data_tests: [unique, not_null]

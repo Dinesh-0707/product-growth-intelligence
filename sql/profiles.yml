@@ -1,0 +1,12 @@
+growth:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('PGHOST', '127.0.0.1') }}"
+      port: "{{ env_var('PGPORT', '5433') | int }}"
+      user: "{{ env_var('PGUSER', 'growth') }}"
+      password: "{{ env_var('PGPASSWORD', 'growth') }}"
+      dbname: "{{ env_var('PGDATABASE', 'growth') }}"
+      schema: analytics
+      threads: 4

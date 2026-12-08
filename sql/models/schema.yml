@@ -1,0 +1,80 @@
+version: 2
+
+models:
+  - name: stg_accounts
+    description: Cleaned accounts (channel casing normalised, missing industry labelled).
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: channel
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [organic, paid_search, paid_social, referral, partner, outbound]
+      - name: company_size
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [smb, mid_market, enterprise]
+  - name: stg_users
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_accounts'), field: account_id}
+  - name: stg_feature_events
+    description: Deduplicated usage events.
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: user_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_users'), field: user_id}
+  - name: stg_invoices
+    columns:
+      - name: invoice_id
+        data_tests: [unique, not_null]
+  - name: stg_support_tickets
+    columns:
+      - name: ticket_id
+        data_tests: [unique, not_null]
+  - name: stg_cancellations
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+  - name: stg_plan_changes
+    columns:
+      - name: account_id
+        data_tests: [not_null]
+  - name: stg_experiment_assignments
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: arm
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [control, guided_setup]
+
+  - name: fct_account_early
+    description: One row per account. Signup attributes, early behaviour windows and outcomes.
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: activated
+        description: ">=3 active days, >=2 active users and a core feature within 14 days. Null if not yet observable."
+      - name: retained_6m
+        description: No cancellation before day 210. Null if not yet observable.
+      - name: margin_m1_12
+        description: Gross margin from paid invoices in days 30-389. Null if not yet observable.
+  - name: fct_account_month
+    description: One row per account per billing period, with backward-looking features.
+  - name: fct_churn_snapshots
+    description: As-of snapshots with the 90-day churn label.
+  - name: mart_cohort_retention
+    description: Logo retention by signup cohort and month since signup.
+  - name: mart_monthly_growth
+    description: New, cancelled and active accounts and MRR at each month end.
