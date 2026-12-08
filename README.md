@@ -4,6 +4,8 @@
 
 A data warehouse, validated models, a causal analysis, a prediction API and an interactive decision simulator.
 
+**[Open the live dashboard](https://dinesh-0707.github.io/product-growth-intelligence/)** (React, hosted on GitHub Pages)
+
 > **The subscription data is synthetic.** It comes from a documented generator with known cause and effect, so the
 > methods can be checked against the truth. None of those results are evidence about a real business. A separate
 > analysis uses Google's obfuscated GA4 e-commerce sample.
@@ -23,10 +25,10 @@ loyalty.
 
 | User | Decision | Where to look |
 |---|---|---|
-| Marketing lead | Which channels deserve budget | Acquisition page |
-| Product manager | Which features to invest in or test | Behaviours and features page |
-| Customer success | Which accounts to contact first | Account health page, `GET /accounts` |
-| Growth or finance lead | Whether an intervention pays for itself | Interventions page (decision simulator) |
+| Marketing lead | Which channels deserve budget | Channels tab |
+| Product manager | Which features to invest in or test | [Notebook 02](notebooks/02_correlation_vs_causation.ipynb) |
+| Customer success | Which accounts to contact first | Account health tab, `GET /accounts` |
+| Growth or finance lead | Whether an intervention pays for itself | Decision simulator tab |
 
 ## Answers
 
@@ -52,7 +54,8 @@ flowchart TD
   dbt --> train[Training and validation<br>activation, churn, survival,<br>value, uplift, causal]
   train --> art[models/]
   art --> api[FastAPI]
-  art --> dash[Streamlit dashboard<br>and decision simulator]
+  art --> web[React dashboard on GitHub Pages<br>and decision simulator]
+  art --> dash[Streamlit analysis app]
 ```
 
 ## Repository layout
@@ -65,7 +68,7 @@ flowchart TD
 | `src/growth/` | Generator, loading, modelling, decisions, reports |
 | `models/` | Trained models, metrics and scored tables the apps read |
 | `api/` | FastAPI prediction service |
-| `dashboard/` | Streamlit application |
+| `dashboard/` | React dashboard (`web/`) and Streamlit analysis app |
 | `tests/` | Unit, API, dashboard and GA4 tests |
 | `docs/` | Reports, data dictionary, model card, demo |
 
@@ -88,6 +91,27 @@ Full tables: [model report](docs/model_report.md). Interpretation, limitations a
 [technical report](docs/technical_report.md).
 
 ## Run it
+
+### React dashboard
+
+Requires Node 20 or later. It is a static site that reads `dashboard/web/public/data.json`.
+
+```powershell
+cd dashboard/web
+```
+
+```powershell
+npm install
+```
+
+```powershell
+npm run dev
+```
+
+After retraining, refresh its data with `python -m growth.export_web`, then publish from `dashboard/web` with
+`npm run deploy` (builds and pushes to the `gh-pages` branch).
+
+### Python apps
 
 Requires Python 3.12. Docker is needed to rebuild the data and models; the dashboard and API run from the
 committed `models/` folder without it.

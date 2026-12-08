@@ -1,6 +1,6 @@
 """Record the demonstration video (demo.webm) and README preview (demo.gif).
 
-    streamlit run dashboard/app.py          # in another terminal
+    cd dashboard/web && npm run build && npm run preview    # in another terminal
     pip install playwright pillow
     playwright install ffmpeg
     python docs/demo/record_demo.py
@@ -17,26 +17,18 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import Page, sync_playwright
 
-URL = "http://127.0.0.1:8501"
+URL = "http://127.0.0.1:4173"
 OUT = Path(__file__).resolve().parent
 SIZE = {"width": 1280, "height": 800}
 
-# (page, caption, pixels to scroll, caption after scrolling)
+# (tab, caption, pixels to scroll, caption after scrolling)
 SCENES = [
-    ("Overview", "Growth overview: revenue, signups and cohort retention (synthetic data)", 600,
-     "Retention for each signup month"),
-    ("Acquisition", "Which channels bring valuable customers?", 300, "Value against acquisition cost"),
-    ("Behaviours and features", "Correlation is not causation: 'Reports' looks protective but does nothing", 450,
-     "Early behaviour linked to activation and retention"),
-    ("Value and survival", "Which segments are worth the most?", 1150, "Time to cancellation"),
-    ("Account health", "Who is at risk, and why?", 450, "Explanation and outlook for one account"),
-    ("Interventions", "Decision simulator: does the intervention pay for itself?", 550,
-     "Sensitivity and experiment results"),
-    ("Model quality", "Every model is checked against a baseline on unseen data", 350, "Calibration"),
-    ("GA4 (real data)", "A separate analysis of Google's obfuscated GA4 e-commerce sample", 300,
-     "First-session funnel and channels"),
+    ("Revenue retention", "Revenue retention at a glance (synthetic data)", 450, "Trends, expansion and revenue breakdown"),
+    ("Channels", "Which channels bring valuable customers?", 300, "Retention, value and cost by channel"),
+    ("Account health", "Who is at risk, and why?", 250, "Drivers behind one account's risk score"),
+    ("Decision simulator", "Does the intervention pay for itself?", 350, "Best accounts to offer it to"),
+    ("Models and real data", "Every model is compared with a baseline", 350, "Real GA4 sample, kept separate"),
 ]
-
 
 def caption(page: Page, text: str) -> None:
     page.evaluate(
@@ -75,11 +67,10 @@ def main() -> None:
         context = browser.new_context(viewport=SIZE, record_video_dir=videos, record_video_size=SIZE)
         page = context.new_page()
         page.goto(URL)
-        page.get_by_text("Monthly recurring revenue").wait_for(timeout=120_000)
+        page.get_by_text("Net Revenue Retention").wait_for(timeout=120_000)
         for name, first, pixels, second in SCENES:
-            page.get_by_test_id("stSidebar").get_by_text(name, exact=True).click()
-            page.get_by_role("heading", name=name, exact=True).wait_for(timeout=120_000)
-            page.wait_for_timeout(3500)
+            page.get_by_role("button", name=name, exact=True).click()
+            page.wait_for_timeout(800)
             caption(page, first)
             page.wait_for_timeout(2500)
             snap(page)

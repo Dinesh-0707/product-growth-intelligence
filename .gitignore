@@ -11,3 +11,5 @@ sql/.user.yml
 .env
 *.csv
 .claude/
+node_modules/
+dist/
